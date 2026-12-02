@@ -1,0 +1,13 @@
+# sweeper (30 Nov). libhv (ithewei): widely used C/C++ network library, own unittests cover threads: threadpool_test,
+# objectpool_test, synchronized_test, hthread_test, hatomic_test, hmutex_test. No sanitizer job in its CI at all
+# (.github has no thread, asan or tsan entry). Those unittests are NOT registered with ctest (BUILD_UNITTEST only builds
+# them into build/bin), so the test line runs each binary by name and prints its exit code. Dead-run check: each rc line
+# must appear, and a missing binary exits non-zero (the build step would fail first).
+# Contract: README/docs describe an event loop with thread pool and thread-safe helpers (hthread, hatomic, synchronized).
+name = "libhv"
+repo = "https://github.com/ithewei/libhv"
+commit = "b1a6cbd84473a8c3332468033d4628cfb6315536"
+build = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_UNITTEST=ON -DBUILD_EXAMPLES=OFF -DBUILD_SHARED=OFF -DBUILD_STATIC=ON -DCMAKE_C_FLAGS='-fsanitize=thread -g -O1' -DCMAKE_CXX_FLAGS='-fsanitize=thread -g -O1' -DCMAKE_EXE_LINKER_FLAGS=-fsanitize=thread && cmake --build build -j2"
+test = "rc=0; for t in threadpool_test objectpool_test synchronized_test hthread_test hatomic_test hmutex_test; do timeout 300 ./build/bin/$t; r=$?; echo \"$t rc=$r\"; [ $r = 0 ] || rc=1; done; exit $rc"
+runs = 3
+timeout = 1500
