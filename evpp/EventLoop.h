@@ -94,6 +94,19 @@ public:
         loop_ = NULL;
     }
 
+    // Ask a running loop to stop but keep loop_ set, so the loop thread can
+    // still read it until it exits. The caller must call stop() after the
+    // loop thread has been joined to clear loop_.
+    void stopKeepLoop() {
+        if (loop_ == NULL) return;
+        if (status() < kRunning) {
+            stop();
+            return;
+        }
+        setStatus(kStopping);
+        hloop_stop(loop_);
+    }
+
     void pause() {
         if (loop_ == NULL) return;
         if (isRunning()) {

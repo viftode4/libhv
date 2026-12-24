@@ -105,12 +105,13 @@ public:
         setStatus(kStopping);
 
         long loop_tid = loop_->tid();
-        loop_->stop();
-
-        if (wait_thread_stopped) {
-            if (hv_gettid() == loop_tid) return;
+        if (wait_thread_stopped && hv_gettid() != loop_tid) {
+            // Keep loop_ valid while the loop thread is still running it;
+            // clear it only after the thread has exited.
+            loop_->stopKeepLoop();
             join();
         }
+        loop_->stop();
     }
 
     // @brief join loop_thread
